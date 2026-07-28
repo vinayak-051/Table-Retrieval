@@ -1,0 +1,196 @@
+[
+  {
+    "name": "customer",
+    "description": "Stores registered buyer accounts with customer ID, customer code, full name, email, phone number, account status, and registration timestamp for all users who shop on the platform",
+    "columns": ["customer_id", "cust_code", "full_name", "email", "phone", "status", "created_at"],
+    "primary_keys": ["customer_id"],
+    "foreign_keys": [],
+    "tags": ["customer", "buyer", "user account", "registered user", "shopper", "member", "account", "login", "same customer", "customer who viewed", "customer who purchased", "customer who returned", "customer who reviewed", "customer who added to wishlist", "customer who received refund"]
+  },
+  {
+    "name": "cust_addr",
+    "description": "Stores customer shipping and billing addresses including address type, street, city, state, postal code, and default flag for delivery locations used when placing orders",
+    "columns": ["addr_id", "customer_id", "addr_type", "line1", "city", "state", "postal_cd", "is_default"],
+    "primary_keys": ["addr_id"],
+    "foreign_keys": [
+      {"column": "customer_id", "ref_table": "customer", "ref_column": "customer_id"}
+    ],
+    "tags": ["address", "shipping address", "billing address", "delivery address", "location", "postal code", "customer address", "home address"]
+  },
+  {
+    "name": "seller_mst",
+    "description": "Stores marketplace seller and vendor master records including seller name, email contact, seller rating, and active status for all merchants, vendors, and third-party sellers listing products on the platform",
+    "columns": ["seller_id", "seller_nm", "email", "rating", "is_active"],
+    "primary_keys": ["seller_id"],
+    "foreign_keys": [],
+    "tags": ["seller", "vendor", "merchant", "store", "TechZone", "business", "supplier", "seller rating", "seller reviews", "seller performance", "different sellers", "marketplace seller"]
+  },
+  {
+    "name": "category",
+    "description": "Product categories and sub-categories with hierarchical parent-child relationships for classifying and organizing products into a browsable taxonomy tree",
+    "columns": ["category_id", "category_name", "parent_category_id"],
+    "primary_keys": ["category_id"],
+    "foreign_keys": [
+      {"column": "parent_category_id", "ref_table": "category", "ref_column": "category_id"}
+    ],
+    "tags": ["category", "classification", "hierarchy", "taxonomy", "browse", "navigation", "sub-category", "product category", "category tree"]
+  },
+  {
+    "name": "product",
+    "description": "Master list of all products available on the platform including product name, brand, SKU code, category assignment, seller reference, and active status for every item listed for sale, viewed by customers, purchased in orders, reviewed, or returned after delivery",
+    "columns": ["product_id", "category_id", "seller_id", "sku", "product_name", "brand", "is_active"],
+    "primary_keys": ["product_id"],
+    "foreign_keys": [
+      {"column": "category_id", "ref_table": "category", "ref_column": "category_id"},
+      {"column": "seller_id", "ref_table": "seller_mst", "ref_column": "seller_id"}
+    ],
+    "tags": ["product", "item", "listing", "catalog", "merchandise", "goods", "SKU", "brand", "product catalog", "product name", "item name", "sold product", "product viewed", "product purchased", "product reviewed", "product returned", "item returned", "item reviewed", "item viewed"]
+  },
+  {
+    "name": "inv_stock",
+    "description": "Current inventory stock levels for each product at each warehouse, recording available quantity, reserved quantity, and last update to track stock availability and out-of-stock conditions",
+    "columns": ["stock_id", "product_id", "warehouse_id", "qty_available", "reserved_qty", "last_upd"],
+    "primary_keys": ["stock_id"],
+    "foreign_keys": [
+      {"column": "product_id", "ref_table": "product", "ref_column": "product_id"},
+      {"column": "warehouse_id", "ref_table": "warehouse", "ref_column": "warehouse_id"}
+    ],
+    "tags": ["stock", "inventory", "quantity", "availability", "out of stock", "supply", "restock", "stock level", "low stock", "stock quantity", "available units"]
+  },
+  {
+    "name": "warehouse",
+    "description": "Warehouse locations storing product inventory with warehouse name, city, and state for fulfillment, shipping, and logistics operations across multiple warehouse locations",
+    "columns": ["warehouse_id", "warehouse_name", "city", "state"],
+    "primary_keys": ["warehouse_id"],
+    "foreign_keys": [],
+    "tags": ["warehouse", "storage", "fulfillment center", "distribution", "logistics", "inventory location", "shipping origin", "multiple warehouses", "fulfillment warehouse"]
+  },
+  {
+    "name": "tbl_ord_hdr",
+    "description": "Master record for every customer purchase order placed on the platform, capturing order date, order status, coupon code applied at checkout, shipping address, and total order amount for all completed and pending customer purchases",
+    "columns": ["ord_id", "customer_id", "order_date", "sts_cd", "coupon_id", "ship_addr_id", "total_amount"],
+    "primary_keys": ["ord_id"],
+    "foreign_keys": [
+      {"column": "customer_id", "ref_table": "customer", "ref_column": "customer_id"},
+      {"column": "coupon_id", "ref_table": "coupon", "ref_column": "coupon_id"},
+      {"column": "ship_addr_id", "ref_table": "cust_addr", "ref_column": "addr_id"}
+    ],
+    "tags": ["order", "purchase order", "customer order", "order placed", "completed purchase", "checkout", "transaction", "invoice", "sale", "coupon applied", "order status", "cart converted to order", "order master", "later purchased", "purchased again", "repurchased", "purchases from different sellers", "multi-seller order", "orders across sellers", "purchased products record", "items purchased in order", "purchase completed", "order for purchased products"]
+  },
+  {
+    "name": "tbl_ord_item",
+    "description": "Records each product bought and purchased within a customer order, capturing the specific product purchased, quantity bought, unit price at time of purchase, and discount applied for every item sold in a completed order transaction",
+    "columns": ["ord_item_id", "ord_id", "product_id", "qty", "unit_price", "discount_amt"],
+    "primary_keys": ["ord_item_id"],
+    "foreign_keys": [
+      {"column": "ord_id", "ref_table": "tbl_ord_hdr", "ref_column": "ord_id"},
+      {"column": "product_id", "ref_table": "product", "ref_column": "product_id"}
+    ],
+    "tags": ["purchased item", "bought product", "order line item", "product purchased", "items bought", "quantity sold", "product sold", "sold item", "items purchased", "products bought in order", "order detail", "cart item purchased"]
+  },
+  {
+    "name": "pay_trn",
+    "description": "Payment transactions for customer orders recording payment method, payment status, transaction reference, amount paid, and payment timestamp for billing and financial reconciliation including completed and pending payments",
+    "columns": ["payment_id", "ord_id", "payment_method", "payment_status", "txn_ref", "paid_amt", "paid_on"],
+    "primary_keys": ["payment_id"],
+    "foreign_keys": [
+      {"column": "ord_id", "ref_table": "tbl_ord_hdr", "ref_column": "ord_id"}
+    ],
+    "tags": ["payment", "transaction", "billing", "charge", "UPI", "credit card", "COD", "gateway", "pending payment", "not completed payment", "failed payment", "payment status", "payment method"]
+  },
+  {
+    "name": "ship_hdr",
+    "description": "Shipment and delivery tracking records for fulfilled customer orders, capturing warehouse origin, carrier name, tracking number, shipped date, and delivery status to confirm whether ordered products have been dispatched and delivered to customers",
+    "columns": ["shipment_id", "ord_id", "warehouse_id", "carrier", "tracking_no", "shipped_date", "delivery_status"],
+    "primary_keys": ["shipment_id"],
+    "foreign_keys": [
+      {"column": "ord_id", "ref_table": "tbl_ord_hdr", "ref_column": "ord_id"},
+      {"column": "warehouse_id", "ref_table": "warehouse", "ref_column": "warehouse_id"}
+    ],
+    "tags": ["shipment", "delivery", "delivered order", "order delivered", "product delivered", "shipped", "carrier", "tracking", "dispatch", "fulfillment", "multiple warehouses", "delivery confirmed", "returned after delivery", "delivery status"]
+  },
+  {
+    "name": "return_req",
+    "description": "Customer return requests for products received in delivered orders, capturing the specific order item being returned, reason for return, request date, and return processing status for exchanges and refund eligibility on delivered goods",
+    "columns": ["return_id", "ord_item_id", "reason", "request_date", "return_status"],
+    "primary_keys": ["return_id"],
+    "foreign_keys": [
+      {"column": "ord_item_id", "ref_table": "tbl_ord_item", "ref_column": "ord_item_id"}
+    ],
+    "tags": ["return", "returned product", "product return", "returned after delivery", "return request", "return after receiving", "exchange", "replacement", "RMA", "refund request", "return reason", "return status", "returned item"]
+  },
+  {
+    "name": "rfnd_log",
+    "description": "Refund processing records for approved return requests, tracking refund amount, refund processing status, and refund completion timestamp to manage pending and completed customer refunds for returned items",
+    "columns": ["refund_id", "return_id", "payment_id", "refund_amt", "refund_status", "processed_on"],
+    "primary_keys": ["refund_id"],
+    "foreign_keys": [
+      {"column": "return_id", "ref_table": "return_req", "ref_column": "return_id"},
+      {"column": "payment_id", "ref_table": "pay_trn", "ref_column": "payment_id"}
+    ],
+    "tags": ["refund", "refunded", "refunded products", "refunded order", "order refunded", "money back", "refund status", "refund approval pending", "refund awaiting processing", "refund disbursement pending", "refund not yet disbursed", "reimbursement", "refund log", "credit back", "processed refund", "refund has not been processed", "refund not yet received"]
+  },
+  {
+    "name": "coupon",
+    "description": "Discount coupon codes available to customers including coupon code, discount type, discount value, and validity period for promotional campaigns applied by customers at checkout to reduce order total",
+    "columns": ["coupon_id", "coupon_code", "discount_type", "discount_value", "valid_from", "valid_to"],
+    "primary_keys": ["coupon_id"],
+    "foreign_keys": [],
+    "tags": ["coupon", "promo code", "voucher", "discount code", "offer", "promotion", "deal", "coupon applied", "checkout discount", "discount coupon", "coupon used"]
+  },
+  {
+    "name": "review",
+    "description": "Customer product reviews and ratings submitted after purchase, including star rating value, review text, and submission date for products bought on the platform covering low-rated and negative feedback",
+    "columns": ["review_id", "product_id", "customer_id", "rating", "review_text", "reviewed_on"],
+    "primary_keys": ["review_id"],
+    "foreign_keys": [
+      {"column": "product_id", "ref_table": "product", "ref_column": "product_id"},
+      {"column": "customer_id", "ref_table": "customer", "ref_column": "customer_id"}
+    ],
+    "tags": ["review", "rating", "feedback", "star rating", "comment", "opinion", "low rating", "negative review", "poor review", "below 2 stars", "review submitted", "product rating", "customer review"]
+  },
+  {
+    "name": "cart_item",
+    "description": "Products added to customer shopping carts during an active browsing session before any checkout, recording customer, product, quantity, and the time added to track current cart contents and shopping basket activity",
+    "columns": ["cart_item_id", "customer_id", "product_id", "qty", "added_at"],
+    "primary_keys": ["cart_item_id"],
+    "foreign_keys": [
+      {"column": "customer_id", "ref_table": "customer", "ref_column": "customer_id"},
+      {"column": "product_id", "ref_table": "product", "ref_column": "product_id"}
+    ],
+    "tags": ["shopping cart", "basket", "add to cart", "cart item", "active cart", "cart contents", "shopping session", "cart products", "abandoned cart"]
+  },
+  {
+    "name": "wishlist_item",
+    "description": "Products customers have saved to their wishlist and favourites list for bookmarking items they want to remember, recording customer and product references with the save timestamp to track desired and bookmarked items",
+    "columns": ["wishlist_id", "customer_id", "product_id", "created_at"],
+    "primary_keys": ["wishlist_id"],
+    "foreign_keys": [
+      {"column": "customer_id", "ref_table": "customer", "ref_column": "customer_id"},
+      {"column": "product_id", "ref_table": "product", "ref_column": "product_id"}
+    ],
+    "tags": ["wishlist", "favourites", "saved items", "want list", "desired products", "bookmarked", "wish list", "saved to wishlist", "wishlist products", "added to wishlist"]
+  },
+  {
+    "name": "recently_viewed",
+    "description": "Tracks product pages visited and browsed by customers, recording customer, product, and view timestamp to capture product discovery and browsing activity showing which product pages customers have clicked on the platform",
+    "columns": ["view_id", "customer_id", "product_id", "viewed_at"],
+    "primary_keys": ["view_id"],
+    "foreign_keys": [
+      {"column": "customer_id", "ref_table": "customer", "ref_column": "customer_id"},
+      {"column": "product_id", "ref_table": "product", "ref_column": "product_id"}
+    ],
+    "tags": ["recently viewed", "product page viewed", "browsed product", "view history", "browsing session", "product discovery", "page visit", "customer browsing", "viewed product", "multiple times viewed", "browsing history"]
+  },
+  {
+    "name": "recommendation_log",
+    "description": "Stores personalized product recommendations generated by the AI recommendation engine for customers, including algorithm name, recommendation score, and generation timestamp for analytics and personalization tracking",
+    "columns": ["rec_id", "customer_id", "product_id", "algo_name", "score", "generated_at"],
+    "primary_keys": ["rec_id"],
+    "foreign_keys": [
+      {"column": "customer_id", "ref_table": "customer", "ref_column": "customer_id"},
+      {"column": "product_id", "ref_table": "product", "ref_column": "product_id"}
+    ],
+    "tags": ["recommendation", "suggested product", "personalized", "AI recommendation", "recommendation engine", "recommended products", "personalization", "algorithm", "product suggestion"]
+  }
+]

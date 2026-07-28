@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+embeddings/*.pkl
+embeddings/*.index
+.env
+debug_out.txt
+debug_err.txt
+*.egg-info/
+.pytest_cache/

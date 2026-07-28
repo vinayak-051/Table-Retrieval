@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  table-retrieval:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: table-retrieval:latest
+    container_name: table_retrieval_api
+    ports:
+      - "9000:9000"
+    volumes:
+      # Persist embeddings cache across container restarts
+      - embeddings_cache:/app/embeddings
+    environment:
+      # Override any config.py defaults via TR_ prefix
+      TR_LOG_LEVEL: "INFO"
+      TR_ENABLE_QUERY_CACHE: "true"
+      TR_QUERY_CACHE_TTL_SECONDS: "300"
+      TR_DEFAULT_TOP_K: "10"
+      TR_BM25_WEIGHT: "0.45"
+      TR_EMBEDDING_WEIGHT: "0.55"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:9000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  embeddings_cache:
+    driver: local

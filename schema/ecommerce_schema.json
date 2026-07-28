@@ -1,0 +1,25 @@
+{
+  "database_name": "ecommerce_db",
+  "version": "2.0.0",
+  "description": "E-Commerce platform database schema covering customers, products, orders, payments, shipments, returns, refunds, reviews, wishlists, coupons, inventory, and analytics",
+  "tables_file": "tables.json",
+  "relationships_file": "relationships.json",
+  "metadata": {
+    "total_tables": 19,
+    "domains": [
+      "Customer Management",
+      "Seller Management",
+      "Product Catalog",
+      "Inventory & Warehousing",
+      "Cart & Checkout",
+      "Orders",
+      "Payments",
+      "Shipping & Logistics",
+      "Returns & Refunds",
+      "Reviews & Ratings",
+      "Wishlists",
+      "Promotions & Coupons",
+      "Browsing & Recommendations"
+    ]
+  }
+}

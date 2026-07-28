@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Table Retrieval</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0d1117;
+    color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 20px 80px;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  h1 span { color: #388bfd; }
+
+  .sub {
+    color: #7d8590;
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .search-wrap {
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+
+  input {
+    flex: 1;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    color: #e6edf3;
+    font-size: 15px;
+    padding: 14px 18px;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  input::placeholder { color: #7d8590; }
+  input:focus { border-color: #388bfd; }
+
+  button {
+    background: #388bfd;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 26px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+  button:hover { opacity: 0.85; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Results */
+  .results { width: 100%; max-width: 640px; }
+
+  .result-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #161b22;
+    border: 1px solid #21262d;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+    animation: up 0.2s ease both;
+  }
+  @keyframes up {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .left { display: flex; align-items: center; gap: 14px; }
+
+  .rank {
+    font-size: 13px;
+    font-weight: 700;
+    color: #7d8590;
+    width: 22px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .rank.first { color: #e3b341; }
+
+  .name {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: #e6edf3;
+  }
+
+  .score {
+    font-size: 15px;
+    font-weight: 800;
+    color: #388bfd;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  /* States */
+  .msg {
+    text-align: center;
+    padding: 48px 0;
+    color: #7d8590;
+    font-size: 14px;
+  }
+  .spinner {
+    width: 28px; height: 28px;
+    border: 3px solid #21262d;
+    border-top-color: #388bfd;
+    border-radius: 50%;
+    animation: spin 0.65s linear infinite;
+    margin: 0 auto 14px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .timing {
+    text-align: center;
+    color: #7d8590;
+    font-size: 12px;
+    margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Ask in <span>plain English</span></h1>
+<p class="sub">Type any data question — get the most relevant database tables, ranked.</p>
+
+<div class="search-wrap">
+  <input id="q" type="text" placeholder="e.g. Find customers who returned a product after delivery" autocomplete="off" spellcheck="false" />
+  <button id="btn" onclick="search()">Search</button>
+</div>
+
+<div class="results" id="out"></div>
+
+<script>
+document.getElementById("q").addEventListener("keydown", e => {
+  if (e.key === "Enter") search();
+});
+
+async function search() {
+  const q = document.getElementById("q").value.trim();
+  if (!q) return;
+
+  const out = document.getElementById("out");
+  const btn = document.getElementById("btn");
+
+  btn.disabled = true;
+  btn.textContent = "Searching…";
+  out.innerHTML = '<div class="msg"><div class="spinner"></div>Ranking tables…</div>';
+
+  try {
+    const res = await fetch("http://localhost:8000/retrieve", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: q, top_k: 50 })
+    });
+
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+
+    if (!data.tables.length) {
+      out.innerHTML = '<div class="msg">No results found.</div>';
+      return;
+    }
+
+    let html = "";
+    data.tables.forEach((t, i) => {
+      const name = typeof t === "string" ? t : t.name;
+      html += `
+        <div class="result-row" style="animation-delay:${i * 0.04}s">
+          <div class="left">
+            <div class="rank ${i === 0 ? 'first' : ''}">${i + 1}</div>
+            <div class="name">${name}</div>
+          </div>
+        </div>`;
+    });
+
+    html += `<div class="timing">${data.tables.length} tables · ${data.retrieval_time_ms} ms</div>`;
+    out.innerHTML = html;
+
+  } catch {
+    out.innerHTML = '<div class="msg">Could not reach the server. Make sure it is running on port 8000.</div>';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Search";
+  }
+}
+</script>
+
+</body>
+</html>
